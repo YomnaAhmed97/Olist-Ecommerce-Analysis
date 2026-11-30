@@ -33,7 +33,7 @@ Python, Pandas, Google Colab. SQL queries (SQLite) will be added in a later step
 3. **Checked order statuses.** 96,478 of the 99,441 orders are `delivered`.
 4. **Decided what counts as a sale:** only `delivered` orders. Canceled, unavailable and in-progress orders are excluded, so the numbers reflect confirmed sales.
 5. **Converted `order_purchase_timestamp` to a real date.** The data covers 2016-09-04 to 2018-10-17.
-6. **Built the sales table:** one row per item sold, with its purchase date, category and price. `order_items` was joined to the delivered orders (inner join, which also removes items from undelivered orders) and then to `products` (left join, so no sale is dropped because its category is missing). Result: 110,197 rows.
+6. **Built the sales table:** one row per item sold, with its purchase date, category and price. `order_items` was joined to the delivered orders (inner join, which removed 2,453 items from undelivered orders) and then to `products` (left join). Checked that `order_id` in the delivered orders and `product_id` in `products` are unique, so the joins do not duplicate rows, and that every sold product exists in `products`. Result: 110,197 rows.
 7. **Translated category names to English** using the translation file. Items with no category are labelled `unknown` (1,537 items), so total revenue stays complete. Some categories kept their Portuguese name because they have no match in the translation file.
 8. **Aggregated by category:** units, revenue, number of distinct products and orders, and average price.
 9. **Aggregated by month:** units, revenue and orders, and compared the top months on each measure.
@@ -48,7 +48,7 @@ Revenue is the sum of item `price` (freight excluded).
 
 ## Data notes
 
-- 1,537 of the 110,197 sold items have no product category.
+- 1,537 of the 110,197 sold items have no product category (the product exists in `products`, but its category field is empty).
 - The first months of the dataset are almost empty (3 items in September 2016, 1 item in December 2016, none in November 2016), and the data ends on 2018-10-17, so October 2018 is partial. These months should not be read as real drops in sales.
 
 ## Next steps
